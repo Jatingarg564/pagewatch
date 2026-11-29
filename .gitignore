@@ -36,4 +36,5 @@ Thumbs.db
 *.log
 
 # Private project docs (kept local only)
-docs/
+docs/*
+!docs/adr/
