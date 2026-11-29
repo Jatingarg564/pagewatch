@@ -1,0 +1,60 @@
+[project]
+name = "pagewatch-api"
+version = "0.1.0"
+description = "PageWatch backend: FastAPI app, worker and change-detection engine."
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+# `uv run dbshell` opens psql against DATABASE_URL (see app/dbshell.py).
+dbshell = "app.dbshell:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# Flat layout: the package lives at apps/api/app, not apps/api/src/app.
+module-name = "app"
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: modern syntax,
+# ASYNC: async pitfalls, S: bandit security checks.
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# S101: plain `assert` is how pytest tests are written.
+"tests/**" = ["S101"]
+# S603/S607: dbshell deliberately starts psql as a subprocess. The argv is a list
+# (no shell), and the executable comes from our own PSQL_PATH setting.
+"app/dbshell.py" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
