@@ -102,9 +102,12 @@ In every plan, say which of these skills you will use for the task.
   - [x] API skeleton: config, db, errors, `/api/v1/healthz`, `/api/v1/readyz`, `/api/docs`, `dbshell` (9 tests passing)
   - [x] Web skeleton: Vite + React + TS, Tailwind, Router, TanStack Query, `/api` proxy, API status page, 404 page
   - [x] Replace `assert` in `apps/api/app/errors.py` (`typing.cast`; error-handler tests for 405/422/500, 12 tests passing)
-  - [ ] CI (GitHub Actions)
+  - [x] CI (GitHub Actions): `.github/workflows/ci.yml` — backend (uv, ruff, mypy, pytest against a
+    Postgres 18 service container) and frontend (npm ci, lint, typecheck, test, build); README badge
   - [ ] First deploy (Vercel + Render/Railway)
 - Decisions made: Python 3.14, Node 26 (engines >=22.12), TypeScript 6.0 (typescript-eslint not yet on TS 7),
   native Postgres on Windows, uv, npm, monorepo, health checks under `/api/v1/`.
-- Known follow-ups: `/readyz` worker-heartbeat check (Phase 3).
-- Next task: CI (GitHub Actions).
+- Known follow-ups: `/readyz` worker-heartbeat check (Phase 3); CI: add `alembic upgrade head` before
+  pytest once Alembic is added; add `pytest-cov` and `pytest --cov` (Phase 1, engine tests);
+  e2e CI job (docker compose + Playwright, §14.2); consider Dependabot for GitHub Actions versions.
+- Next task: First deploy (Vercel + Render/Railway).
