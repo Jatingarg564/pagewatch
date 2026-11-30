@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Every page uses these through Tailwind utilities
+ * (bg-surface, text-ink, text-muted, border-line, bg-accent, text-ok, ...),
+ * so later pages share one look without new CSS.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+
+  /* Neutrals */
+  --color-canvas: #f7f7f5; /* page background */
+  --color-surface: #ffffff; /* cards */
+  --color-line: #e3e3df; /* borders */
+  --color-ink: #1b1d1f; /* body text */
+  --color-muted: #5d6166; /* secondary text, 6.3:1 on canvas */
+
+  /* Brand accent: teal (links, primary buttons, focus ring) */
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+
+  /* Status: always paired with text or a symbol, never colour alone (§10.3) */
+  --color-ok: #15803d;
+  --color-ok-soft: #dcfce7;
+  --color-error: #b91c1c;
+  --color-error-soft: #fee2e2;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas font-sans text-ink antialiased;
+    touch-action: manipulation; /* no double-tap zoom delay on touch devices */
+  }
+
+  /* One visible focus style for every interactive element. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
