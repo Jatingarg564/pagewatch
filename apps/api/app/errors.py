@@ -4,7 +4,7 @@ Body shape: {"error": {"code": "...", "message": "...", "details": {...}}}
 """
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -46,21 +46,26 @@ def error_response(
     return JSONResponse(status_code=status_code, content=jsonable_encoder(body))
 
 
+# Starlette types every handler as (Request, Exception), but it only calls a handler
+# for the exception class it was registered for in register_error_handlers().
+# cast() passes that guarantee on to mypy; it does nothing at runtime.
+
+
 async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, AppError)  # noqa: S101 - narrows the type for mypy
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    err = cast(AppError, exc)
+    return error_response(err.status_code, err.code, err.message, err.details)
 
 
 async def _handle_http_exception(_request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, StarletteHTTPException)  # noqa: S101
-    code = _HTTP_STATUS_CODES.get(exc.status_code, "HTTP_ERROR")
-    return error_response(exc.status_code, code, str(exc.detail))
+    http_exc = cast(StarletteHTTPException, exc)
+    code = _HTTP_STATUS_CODES.get(http_exc.status_code, "HTTP_ERROR")
+    return error_response(http_exc.status_code, code, str(http_exc.detail))
 
 
 async def _handle_validation_error(_request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, RequestValidationError)  # noqa: S101
+    validation_exc = cast(RequestValidationError, exc)
     # Drop "input" so a rejected request body is never echoed back (it may hold a password).
-    errors = [{k: v for k, v in err.items() if k != "input"} for err in exc.errors()]
+    errors = [{k: v for k, v in err.items() if k != "input"} for err in validation_exc.errors()]
     return error_response(422, "VALIDATION_ERROR", "Request validation failed.", {"errors": errors})
 
 
